@@ -1,0 +1,48 @@
+# Architectural Drivers
+
+# Component and Connector Architecture
+
+Meerkat enables developers to seamlessly write, deploy, and update distributed reactive applications.  Applications are made up of Services that run on distributed Systems operated by discrete organizations and made up of one or more computation Nodes.
+
+## System
+
+In version 1.0 of Meerkat, all nodes are part of a single implicit distributed System.  In later versions of the platform, a Meerkat System will be made up of a number of Nodes that are mutually trusting and are operated together by a single organization, and communication across Systems will rely on to-be-designed authentication and authorization mechanisms.
+
+## Node
+
+A Node corresponds to an operating system process running on a machine.  It is the locus of computation of Meerkat.
+
+In version 1.0 of Meerkat, two versions of Nodes will be supported: Client Nodes that provide a browser-based HTML GUI, and Server Nodes that provide flexible communication--necessary since code in a browser web page can only talk directly to the web page's origin.  Both kinds of Nodes provide the same core functionality, and indeed the communication limitation of the browser is not visible to code running in the Client Node as the server transparently forwards communication to other Nodes.
+
+Server Nodes are run as an executable program and provide a REPL for execution and a web server for serving Clients.  The REPL supports service definition and instantiation, testing, expression evaluation and monitoring, command execution, Client definition, and connection to services running on other machines.
+
+Client Nodes are created when a Server Node defines a Client at a particular address, and the user directs the browser to that address.  The Client Node consists of a web page with an embedded WebAssembly (WASM) executable.  The WASM executable communicates with the Server Node it came from (and via forwarding by that Server, other Nodes) and is responsible for displaying a GUI via the DOM.  The WASM executable is a Meerkat runtime that instantiates a single service, passing it initialization parameters that may include references to other services running in the system.  The service must have a `def ui` of type HTML that is used to display the web page.
+
+We will eventually provide a way to package up a client node as a WebView so it can run as a standalone application on a mobile device.  This packaging would include the address of any Services it needs to connect to, but some applications may be self-contained and not require external connections.
+
+A node has an address that can be used to send messages to it.  For server nodes this is an IP address and port.  For client nodes it is the address of the server node plus a unique client identifier.
+
+## Runtime
+
+A runtime is an interpreter for Meerkat.  It is used to execute Meerkat code in server and client nodes.
+
+## Service
+
+In version 1.0 of Meerkat, a Service runs on a single Node.  Later versions of the platform will support Services that are replicated across nodes for reliability and scalability purposes.  Services consist of variables and definitions.  The definitions (and variable initializations) may depend on other definitions and variables, including those defined by other services.  A service has a unique address, which in Meerkat 1.0 is a name together with the address of the Node it executes on.
+
+## Connector
+
+The Meerkat language has no notion of connection or connector; the only distributed constructs it knows about are
+ * client definitions, which implicitly create a URI that browsers can connect to in order to instantiate a client
+ * service references, which can be created from a string with an `address` primitive and from there can be passed from one service to another
+
+Client definitions are supported by a HTTP server embedded in server nodes, which serve a web page that has the client service embedded in it.  Further communications between the client and the outside world are tunneled over a WebSocket to the server.  The server node forwards any communications with non-local services onward.
+
+Logically communications between nodes consist of transactions and propagations.  A transaction involves reading and/or writing variables or updating code.  It runs via 2-phase commit with locking.  We lock each variable and definition used in a transaction, using wait-die or wound-wait to avoid deadlocks (probably whichever is simpler to implement, as [it is not clear](https://www.cs.emory.edu/~cheung/Courses/554/Syllabus/8-recv+serial/deadlock-compare.html) which performs better in general).  Transactions that die due to deadlock are automatically retried until they succeed.  A transaction may abort if a code update makes the transaction invalid (e.g. the transaction code no longer type checks).  The initiator of a transaction is notified when the transaction succeeds or fails.  Eventually we plan to support timeouts; a timeout would notify the initiator and attempt to cancel the transaction, but the is best-effort as there is a race between the timeout and completion of the transaction.
+
+Propagations send information from a variable or definition that has been updated to other definitions that depend on it.  Update propagation uses the [Historiographer](https://dl.acm.org/doi/10.1145/3618305.3623597) algorithm to ensure glitch freedom.  See the protocol definition (to be written) for details.
+
+At the implementation level, communication between nodes happens via asynchronous messages addressed to individual nodes.
+
+# Module Architecture
+
