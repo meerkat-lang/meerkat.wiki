@@ -63,6 +63,15 @@ Here we discuss the modular architecture of Meerkat, focusing for now on server 
   * manager - handles transactions and propagations, controls execution of meerkat code
   * net - networking components shared by server and client, abstracts the details of the networking layer
 
-## Execution
+# Execution
 
-This will trace execution through the Meerkat 1.0 example program.
+Here we trace execution through the [Meerkat 1.0 example program](https://github.com/meerkat-lang/meerkat/wiki/Requirements#meerkat-10-example).
+
+# Unanswered Questions and TODOs
+
+* How does type checking work across multiple machines--especially with respect to updates?
+* How does execution of a sample program trace through this architecture?
+* What are the right technology choices, especially for distributed system messaging and (perhaps) an actor framework?
+* Document more rationale
+* What are the details of the distributed protocols?
+* What do the module interfaces look like?
