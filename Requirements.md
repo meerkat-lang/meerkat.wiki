@@ -5,8 +5,8 @@
  * vars and defs
  * do, actions, and assignments
  * code updates
- * expressions: variables (local, var, def, and service references), address constructor, int constants, addition, function definition and call, new, field access, let, equality, greater than
- * commments
+ * expressions: variables (local, var, def, and service references), address constructor, int constants, addition, function definition and call, new, field access, equality, greater than
+ * comments
  * let (in scripts)
  * tests and asserts
  * parsing and type checking
@@ -82,6 +82,9 @@ service Service2(s) {
 let s2 = Service2(s1);
 watch s2.z;             // prints "s2.z = 6"
 do s1.inc_x;            // prints "s2.z = 8"
+update Service1 {
+  def y = x + 5
+}
 ```
 
 The program will print the following:
@@ -92,4 +95,6 @@ Meerkat runtime listening at <<url>>
 3
 s2.z = 6
 s2.z = 8
+update succeeded
+s2.z = 16
 ```
