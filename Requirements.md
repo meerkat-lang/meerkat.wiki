@@ -1,0 +1,95 @@
+# Feature list for Meerkat 1.0
+ * server node executable
+ * script execution via command line parameter of server executable
+ * service definition
+ * vars and defs
+ * do, actions, and assignments
+ * code updates
+ * expressions: variables (local, var, def, and service references), address constructor, int constants, addition, function definition and call, new, field access, let, equality, greater than
+ * commments
+ * let (in scripts)
+ * tests and asserts
+ * parsing and type checking
+ * watch
+ * some way to type remote service access (either "type" declarations and structural subtyping, or type "dynamic")
+
+# Meerkat 1.0 Example
+
+Here's a pair of programs (and ways of invoking them) that illustrate the features above.
+
+## The first program
+
+We run the first program with a command line prompt like this:
+
+    meerkat program1.mkt
+
+The text of `program1.mkt` is as follows
+
+```
+service Service1 {
+    var x = 0;
+    pub def inc_x = action { x = x + 1 }
+    pub def y = x + 1;
+}
+
+@test(Service1) {
+    assert(x > -1);
+    assert(y==1);
+    do action { x = x + 1; };
+    do inc_x;
+    assert(x > 0);
+    assert(y==3);
+    do inc_x_by(3);
+    assert(y==6);
+}
+
+let s1 = new Service1();
+
+s1.y;                   // prints 1
+do s1.inc_x;
+s1.y;                   // prints 2
+```
+
+The program will print the following:
+
+```
+Meerkat runtime listening at <<url>>
+Service1 test succeeded
+s1: Service1
+1
+2
+````
+
+## The second program
+
+This program is run similarly to the first program.  The text is as follows:
+
+```
+let m1:machine = new Address("machine1.example.com:8100");
+
+import m1.Service1
+
+let s1:Service1 = m1.s1
+
+s1.y;                   // prints 2
+do s1.inc_x;
+s1.y;                   // prints 3
+
+service Service2(s) {
+    pub def z = s.y * 2;
+}
+
+let s2 = Service2(s1);
+watch s2.z;             // prints "s2.z = 6"
+do s1.inc_x;            // prints "s2.z = 8"
+```
+
+The program will print the following:
+
+```
+Meerkat runtime listening at <<url>>
+2
+3
+s2.z = 6
+s2.z = 8
+```
