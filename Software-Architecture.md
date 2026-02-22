@@ -34,7 +34,7 @@ The browser UI consists of a HTML interface built in Meerkat.  There will be the
 
 The client UI is a REPL that executes in its own thread.  It includes a parser.  It reads input from the command line (blocking), parses it, sends a message to the manager for execution, and waits for a reply.  It then prints out the response.
 
-The networking subsystem forwards messages from one manager to another.  It abstracts the networking communication between clients and servers, giving the developer the impression that any node can talk to any other node (though in practice, communication from browsers will always be routed through the websocket connection to their server).
+The networking subsystem forwards messages from one manager to another.  It abstracts the networking communication between clients and servers, giving the developer the impression that any node can talk to any other node (though in practice, communication from browsers will always be routed through the websocket connection to their server).  We are investigating using [libp2p](https://libp2p.io/), with [circuit relays](https://libp2p.io/guides/circuit-relay/) used to allow transparent communication between nodes.
 
 Questions:
  * Is the `tokio`/`kameo` technology choice feasible?  If not, what are alternatives?
