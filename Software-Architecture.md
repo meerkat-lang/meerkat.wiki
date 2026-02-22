@@ -22,6 +22,25 @@ We will eventually provide a way to package up a client node as a WebView so it 
 
 A node has an address that can be used to send messages to it.  For server nodes this is an IP address and port.  For client nodes it is the address of the server node plus a unique client identifier.
 
+### Node architecture
+
+A node contains a single Manager that coordinates execution, interaction with the user, and interaction with the network.  The manager is triggered asynchronously to do things by either receiving a command from the user (e.g. a REPL command on the server, or a UI event on the client) or a network message.  The manager acquires locks, executes commands and expressions using the Meerkat interpreter, and sends messages to the UI and to other managers via the network.
+
+As the runtime is asynchronous, we implement it on the `tokio` framework.  On the browser this is necessarily single-threaded.  On the client it will be multithreaded, as the REPL will be easiest to implement with a dedicated thread (as recommended by the [tokio stdin docs](https://docs.rs/tokio/latest/tokio/io/struct.Stdin.html)).
+
+Since both the UI and the network need to trigger the manager, the manager is shared.  The "rust way" to handle this is with asynchronous messaging, and while we could use channels, the cleanest approach is likely to use an actor framework, since actors are built for this scenario.  The `Kameo` actor framework has been used by the team in prototyping and seems well-designed, but we need to confirm its suitability (can it actually run on wasm?)  As an alternative, [`xtra`](https://github.com/Restioson/xtra) can run on wasm, and can use asynchronous runtimes other than tokio.  Other possibilities include [theater](https://docs.rs/theater/latest/theater/) or [troupe](https://github.com/TylerBloom/troupe).
+
+The browser UI consists of a HTML interface built in Meerkat.  There will be the possibility to write declarative HTML within Meerkat and embed Meerkat expressions and actions.  The UI is automatically updated when definitions referenced in the HTML UI are updated; the Manager simply notifies the UI that the DOM has changed and provides updated information.  When the user clicks a button or makes other changes to the UI, actions are executed by passing them to the manager.
+
+The client UI is a REPL that executes in its own thread.  It includes a parser.  It reads input from the command line (blocking), parses it, sends a message to the manager for execution, and waits for a reply.  It then prints out the response.
+
+The networking subsystem forwards messages from one manager to another.  It abstracts the networking communication between clients and servers, giving the developer the impression that any node can talk to any other node (though in practice, communication from browsers will always be routed through the websocket connection to their server).
+
+Questions:
+ * Is the `tokio`/`kameo` technology choice feasible?  If not, what are alternatives?
+
+
+
 ## Runtime
 
 A runtime is an interpreter for Meerkat.  It is used to execute Meerkat code in server and client nodes.
