@@ -28,7 +28,7 @@ A node contains a single Manager that coordinates execution, interaction with th
 
 As the runtime is asynchronous, we implement it on the `tokio` framework.  On the browser this is necessarily single-threaded.  On the client it will be multithreaded, as the REPL will be easiest to implement with a dedicated thread (as recommended by the [tokio stdin docs](https://docs.rs/tokio/latest/tokio/io/struct.Stdin.html)).
 
-Since both the UI and the network need to trigger the manager, the manager is shared.  The "rust way" to handle this is with asynchronous messaging, and while we could use channels, the cleanest approach is likely to use an actor framework, since actors are built for this scenario.  The `Kameo` actor framework has been used by the team in prototyping and seems well-designed, but we need to confirm its suitability (can it actually run on wasm?)  As an alternative, [`xtra`](https://github.com/Restioson/xtra) can run on wasm, and can use asynchronous runtimes other than tokio.  Other possibilities include [theater](https://docs.rs/theater/latest/theater/) or [troupe](https://github.com/TylerBloom/troupe).
+Since both the UI and the network need to trigger the manager, the manager is shared.  The "rust way" to handle this is with asynchronous messaging, and while we could use channels, the cleanest approach is likely to use an actor framework, since actors are built for this scenario.  The `Kameo` actor framework has been used by the team in prototyping and seems well-designed, but we need to confirm its suitability (can it actually run on wasm?)  As an alternative, [`xtra`](https://github.com/Restioson/xtra) can run on wasm, and can use asynchronous runtimes other than tokio.  Other possibilities include [theater](https://docs.rs/theater/latest/theater/) or [troupe](https://github.com/TylerBloom/troupe); some comparisons are [here](https://tqwewe.com/blog/comparing-rust-actor-libraries/).
 
 The browser UI consists of a HTML interface built in Meerkat.  There will be the possibility to write declarative HTML within Meerkat and embed Meerkat expressions and actions.  The UI is automatically updated when definitions referenced in the HTML UI are updated; the Manager simply notifies the UI that the DOM has changed and provides updated information.  When the user clicks a button or makes other changes to the UI, actions are executed by passing them to the manager.
 
@@ -44,6 +44,27 @@ Questions:
 ## Runtime
 
 A runtime is an interpreter for Meerkat.  It is used to execute Meerkat code in server and client nodes.
+
+### AST
+
+The AST is a straightforward representation of a Rust tree.  AST elements are mutable as this aids in efficiency and clean code in some cases.
+
+### Interpreter
+
+The main interpreter is actually a partial evaluator, implemented as a tree traversal.  The inputs are an AST and an environment.  The environment consists of:
+ * Locally bound variables and their values
+ * var/defs that have known values (e.g. because they are local, or because they have already been read-locked and read)
+ * var/defs that are write- or update-locked (update locking TBD)
+
+The outputs are:
+ * A modified AST, reflecting the result of partial evaluation.  We return a AST rather than modifying a borrowed argument as borrowing can be messy in this setting.  The owned input argument can be returned in modified form, or a new AST can be returned.
+ * lock requests (the applicable var/def, along with read, write, or update - if "update" is needed)
+ * Writes, expressed as variable/value pairs
+ * Code updates (TBD)
+
+The lock requests, written variables, and code updates are captured by the environment, as a side effect.  If the set of lock requests is empty, the output AST should be a value (possibly unit, if we were not evaluating an expression).  Otherwise, it is a partially-reduced abstract syntax tree.
+
+This interface suffices for both expression evaluation, action evaluation, and code updates.
 
 ## Service
 
