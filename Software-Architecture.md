@@ -112,6 +112,7 @@ Here we trace execution through the [Meerkat 1.0 example program](https://github
 * How does type checking work across multiple machines--especially with respect to updates?
 * How does execution of a sample program trace through this architecture?
 * What are the right technology choices, especially for distributed system messaging and (perhaps) an actor framework?
+  * Eureka for discovery?
 * Document more rationale
 * What are the details of the distributed protocols?
 * What do the module interfaces look like?
