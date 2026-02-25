@@ -11,7 +11,11 @@
  * tests and asserts
  * parsing and type checking
  * watch
+ * are services first class?   or perhaps second class, i.e. can be passed around but not stored in data structures
  * some way to type remote service access (either "type" declarations and structural subtyping, or type "dynamic")
+   * Joao: when we connect to a machine, we could assert a signature - then we have separate typechecking
+ * Need a way to also test code updates that change types
+ * consider `open` instead of `update` for updating code inside a service
 
 # Meerkat 1.0 Example
 
