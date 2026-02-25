@@ -21,7 +21,14 @@ Here's a pair of programs (and ways of invoking them) that illustrate the featur
 
 We run the first program with a command line prompt like this:
 
-    meerkat program1.mkt
+    meerkat --repl program1.mkt
+
+
+    meerkat --test program1.mkt
+
+This runs the program `program1.mkt` and afterward continues to serve any services, while providing a REPL.  The `--test` argument can be used to specifies `program1.mkt` should be executed for testing purposes and then terminate.  If you execute `meerkat` without any arguments, you just get a REPL.
+
+Alternative: `meerkat` as daemon and `meerkati` as interactive REPL that connects to the daemon?
 
 The text of `program1.mkt` is as follows
 
