@@ -1,5 +1,7 @@
 # Architectural Drivers
 
+ * Eventual support for disconnected operation --> a full-fledged Meerkat runtime should be executable in the browser on the client
+
 # Component and Connector Architecture
 
 Meerkat enables developers to seamlessly write, deploy, and update distributed reactive applications.  Applications are made up of Services that run on distributed Systems operated by discrete organizations and made up of one or more computation Nodes.
