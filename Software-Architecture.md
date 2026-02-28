@@ -92,16 +92,17 @@ Here we discuss the modular architecture of Meerkat, focusing for now on server 
 
 ## Rust Package and Module Structure
 
-* meerkat-server - package for all the components that are specific to the server
+* meerkat-client - package for all the components that are specific to the meerkat server / repl 
   * main - command-line parsing, creation of the server components, starting the repl
-* meerkat-client - all components specific to the client (TBD for now)
+* meerkat-browser - all components specific to the browser client (TBD for now)
 * meerkat-lib - all the components that are shared between server and client nodes
-  * repl - an actor that manages the read-eval-print loop
-  * ast - the AST for Meerkat
-  * interpreter - the Meerkat interpreter
-  * parser - the parser
+  * repl - a read-eval-print loop that communicates with the manager to execute expressions and commands
+  * runtime - the core Meerkat runtime
+    * ast - the AST for Meerkat
+    * interpreter - the Meerkat interpreter
+    * parser - the parser
   * semantic_analysis - the semantic analysis components of Meerkat, including the type checker
-  * manager - actor that handles transactions and propagations, controls execution of meerkat code
+  * manager - actor that handles transactions, propagations, and IO, and controls execution of meerkat code via the runtime
   * net - networking infrastructure and an actor that abstracts the details of the networking layer
 
 # Execution
