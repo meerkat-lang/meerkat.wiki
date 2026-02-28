@@ -92,7 +92,7 @@ Here we discuss the modular architecture of Meerkat, focusing for now on server 
 
 ## Rust Package and Module Structure
 
-* meerkat-client - package for all the components that are specific to the meerkat server / repl 
+* meerkat - package for all the components that are specific to the meerkat server / repl 
   * main - command-line parsing, creation of the server components, starting the repl
 * meerkat-browser - all components specific to the browser client (TBD for now)
 * meerkat-lib - all the components that are shared between server and client nodes
