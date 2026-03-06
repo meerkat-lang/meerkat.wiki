@@ -109,3 +109,7 @@ s2.z = 8
 update succeeded
 s2.z = 16
 ```
+
+### To think about
+ * make the program statically typecheckable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185
+
