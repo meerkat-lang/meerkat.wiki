@@ -78,9 +78,12 @@ This program is run similarly to the first program.  The text is as follows:
 ```
 let m1:machine = new Address("machine1.example.com:8100");
 
-import m1.Service1
+interface MyService1 {
+    pub def inc_x: Action
+    pub def y: Int32
+}
 
-let s1:Service1 = m1.s1
+let s1:MyService1 = m1.s1
 
 s1.y;                   // prints 2
 do s1.inc_x;
@@ -93,7 +96,7 @@ service Service2(s) {
 let s2 = Service2(s1);
 watch s2.z;             // prints "s2.z = 6"
 do s1.inc_x;            // prints "s2.z = 8"
-update Service1 {
+update m1.Service1 {
   def y = x + 5
 }
 ```
@@ -111,6 +114,7 @@ s2.z = 16
 ```
 
 ### To think about
- * make the program statically typecheckable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185
- * what happens when we change a service definition in ways that break existing code?
+ * make the program statically type checkable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185  If we do this, though, how do we name an implementation type to update it, and how/when is the update type checked?
+ * what happens when we change a service definition in ways that break existing code?  See paper above for this too.
  * how does this work when we have several Meerkat virtual machines interacting, which do not fully trust each other?  A Meerkat virtual machine is a large scale distributed system; a set of interacting Meerkat virtual machines is an Ultra Large Scale System.  See https://www.sei.cmu.edu/documents/1302/2006_014_001_635801.pdf
+ * in addition to lambdas, consider adding definitions that are natively functions.  the idea is that while a lambda is just loaded by the client (and run there if need be), invoking a definition function moves computation to the function location.  The client can subscribe to a definition function with certain parameters, and will be updated whenever the function result changes.  The alternative: have the runtime decide where things execute, to optimize performance (constrained eventually by security), instead of leaving it in the developers hands.
