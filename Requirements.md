@@ -50,8 +50,6 @@ service Service1 {
     do inc_x;
     assert(x > 0);
     assert(y==3);
-    do inc_x_by(3);
-    assert(y==6);
 }
 
 let s1 = new Service1();
