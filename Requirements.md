@@ -11,7 +11,7 @@
  * tests and asserts
  * parsing and type checking
  * watch
- * are services first class?   or perhaps second class, i.e. can be passed around but not stored in data structures
+ * third class services - don't need first/second class for now.  Instead of multiple instantiations, we'll eventually have replicated services
  * some way to type remote service access (either "type" declarations and structural subtyping, or type "dynamic")
    * Joao: when we connect to a machine, we could assert a signature - then we have separate typechecking
  * Need a way to also test code updates that change types
@@ -37,13 +37,13 @@ Alternative: `meerkat` as daemon and `meerkati` as interactive REPL that connect
 The text of `program1.mkt` is as follows
 
 ```
-service Service1 {
+service s1 {
     var x = 0;
     pub def inc_x = action { x = x + 1 }
     pub def y = x + 1;
 }
 
-@test(Service1) {
+@test(s1) {
     assert(x > -1);
     assert(y==1);
     do action { x = x + 1; };
@@ -51,8 +51,6 @@ service Service1 {
     assert(x > 0);
     assert(y==3);
 }
-
-let s1 = new Service1();
 
 s1.y;                   // prints 1
 do s1.inc_x;
@@ -63,8 +61,7 @@ The program will print the following:
 
 ```
 Meerkat runtime listening at <<url>>
-Service1 test succeeded
-s1: Service1
+s1 test succeeded
 1
 2
 ````
@@ -76,25 +73,24 @@ This program is run similarly to the first program.  The text is as follows:
 ```
 let m1:machine = new Address("machine1.example.com:8100");
 
-interface MyService1 {
+interface Service1 {
     pub def inc_x: Action
     pub def y: Int32
 }
 
-let s1:MyService1 = m1.s1
+import m1.s1:Service1
 
 s1.y;                   // prints 2
 do s1.inc_x;
 s1.y;                   // prints 3
 
-service Service2(s) {
-    pub def z = s.y * 2;
+service s2 {
+    pub def z = s1.y * 2;
 }
 
-let s2 = Service2(s1);
 watch s2.z;             // prints "s2.z = 6"
 do s1.inc_x;            // prints "s2.z = 8"
-update m1.Service1 {
+update s1 {
   def y = x + 5
 }
 ```
@@ -115,4 +111,4 @@ s2.z = 16
  * make the program statically type checkable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185  If we do this, though, how do we name an implementation type to update it, and how/when is the update type checked?
  * what happens when we change a service definition in ways that break existing code?  See paper above for this too.
  * how does this work when we have several Meerkat virtual machines interacting, which do not fully trust each other?  A Meerkat virtual machine is a large scale distributed system; a set of interacting Meerkat virtual machines is an Ultra Large Scale System.  See https://www.sei.cmu.edu/documents/1302/2006_014_001_635801.pdf
- * in addition to lambdas, consider adding definitions that are natively functions.  the idea is that while a lambda is just loaded by the client (and run there if need be), invoking a definition function moves computation to the function location.  The client can subscribe to a definition function with certain parameters, and will be updated whenever the function result changes.  The alternative: have the runtime decide where things execute, to optimize performance (constrained eventually by security), instead of leaving it in the developers hands.
+ * in addition to lambdas, consider adding definitions that are natively functions.  the idea is that while a lambda is just loaded by the client (and run there if need be), invoking a definition function moves computation to the function location.  The client can subscribe to a definition function with certain parameters, and will be updated whenever the function result changes.  The alternative: have the runtime decide where things execute, to optimize performance (constrained eventually by security), instead of leaving it in the developers hands. Another possibility: any function invocation moves execution to the location of the argument?  No, this last approach is bad, doesn't work for lambdas.
