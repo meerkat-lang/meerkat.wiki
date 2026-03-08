@@ -24,7 +24,7 @@ When a node receives a `ABORT(tid)` message, it releases all locks associated wi
 
 ## Implementation details
 
-Transaction ids are implemented as a pair of a (probabilistically) unique device identifier and a timestamp.  The unique device identifier is ideally an integer based on concatenating bits for the MAC address and process ID, but in practice that's not possible in the browser, so a randomly generated number will do.  Eventually, we will enforce uniqueness as part of the protocol for joining a distributed virtual machine.
+Transaction ids are implemented as a pair of a (probabilistically) unique node identifier and a timestamp.  The unique node identifier is ideally an integer based on concatenating bits for the MAC address and process ID, but in practice that's not possible in the browser, so a randomly generated number will do (with high probability).  Eventually, we will enforce uniqueness as part of the protocol for joining a distributed virtual machine, so we don't have to rely on "high probability."
 
 The timestamp is based on wall clock time at a granularity of 1 ms or less.  We make sure the last digit is unique to the local machine by incrementing it if necessary.  Eventually, we will ensure that clocks don't get too far off within the distributed virtual machine, as that would cause problems with transaction priority.
 
@@ -33,6 +33,35 @@ Transaction ids are ordered lexicographically based on timestamp, with the devic
 # Reactive updates
 
 **To do**
+
+# Data structures
+
+For each variable, we store
+* the current value
+* the lock held, either
+  * Empty
+  * Write(tid)
+  * Read(set of tid)
+
+For each definition, we store
+* the current value
+* the expression
+* the lock held, either
+  * Empty
+  * Write(tid)
+  * Read(set of tid)
+* information about pending recursive lock requests.  This is a map from `tid` (one of the transaction(s) holding a lock on us) to a set of variables and definitions that we need to hear back from.
+
+When a client runs a transaction, we store
+* the transaction id
+* the pending read/write request (if any) and a `Future` to update with success (if the lock is acquired) or failure (if we get a `REQUEST_ABORT` instead)
+* the set of locks (directly) held, so we know who to send `RELEASE`/`WRITE`/`ABORT` messages to.
+  * the current value
+  * the last value written, if any (only for write locks)
+
+Every node must also know
+* Its unique node identifier
+* The last timestamp used for a transaction ID (to ensure uniqueness)
 
 # Notes
 
