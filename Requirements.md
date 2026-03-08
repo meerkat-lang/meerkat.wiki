@@ -39,7 +39,7 @@ The text of `program1.mkt` is as follows
 ```
 service s1 {
     var x = 0;
-    pub def inc_x = action { x = x + 1 }
+    pub def inc_x = action { x = x + 1; };
     pub def y = x + 1;
 }
 
