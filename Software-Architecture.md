@@ -1,5 +1,6 @@
 # Architectural Drivers
 
+ * Live programming.  Inspired by Bret Victor: "Creators need an immediate connection to what they're creating." (from "Inventing on Principle")
  * Eventual support for disconnected operation --> a full-fledged Meerkat runtime should be executable in the browser on the client
 
 # Component and Connector Architecture
