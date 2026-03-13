@@ -1,6 +1,6 @@
 # Architectural Drivers
 
- * Live programming.  Inspired by Bret Victor: "Creators need an immediate connection to what they're creating." (from "Inventing on Principle")
+ * Live programming.  Inspired by Bret Victor: "Creators need an immediate connection to what they create...when you're making something, if you make a change, or you make a decision, you need to see the effect of that immediately. There can't be a delay, and there can't be anything hidden." (from "Inventing on Principle")
  * Eventual support for disconnected operation --> a full-fledged Meerkat runtime should be executable in the browser on the client
 
 # Component and Connector Architecture
