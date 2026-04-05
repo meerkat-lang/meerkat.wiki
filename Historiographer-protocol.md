@@ -1,3 +1,5 @@
+The original [Historiographer paper](https://dl.acm.org/doi/10.1145/3618305.3623597) provides the high-level motivation and design.
+
 # Transactions
 
 Transactions are used to execute actions, and also to execute non-reactive read operations in the REPL.  Transactions are implemented using 2-phase commit with locking. We lock each variable and definition used in a transaction, using wait-die to avoid deadlocks.
