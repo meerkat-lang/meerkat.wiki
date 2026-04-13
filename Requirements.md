@@ -107,6 +107,45 @@ update succeeded
 s2.z = 16
 ```
 
+## Execution location
+
+We would like to allow the programmer to control where execution happens.  For some statements and expressions, there is only one answer: reads and writes to service variables must take place within the service where the variable is stored.  Other statements and expressions can in principle be executed anywhere.  However, some choices are better than others.  If we execute a sequence of statements within service s1 but each statement reads or writes a variable in service s2, we will be sending messages back and forth between the services for each statement.  It would be better to execute all the statements in service s2.  In the long term, we could write code that optimizes execution location.  In the short term, a simpler approach (and one that is more compatible with reasoning about security, reliability, and performance) is to allow programmers to control it.  Here's a mechanism to do so.
+
+1. Execution starts when a service is initialized or when an action is triggered.  Either way, it begins in the service that is being initialized or where the triggering event occurred.
+
+2. By default, execution continues within the same service.
+
+3. When a variable is read or written, that executes on the service where the variable is defined; then execution proceeds wherever it was running before.
+
+4. Programmers can control the location of execution using special forms of def and action.  These forms are declared at the top level of an interface, and include a possibly-empty list of parameters.  This form of def and action can only be used with a call.  When the call is executed, instead of loading the def or action from the source service, execution moves to the location of the def or action and proceeds to execute the special form. When the def or action has been executed fully, execution returns to the caller.
+
+In the following, `f` and `a` are examples of the special forms of def and action:
+```
+var y = 5;
+def f(x) = x + y;
+action a(x) {
+    y = y * x;
+}
+```
+
+The following members of a service compute the same result as those above, but do not use the special form and so do not affect the location of execution:
+
+```
+var y = 5;
+def f = fn x => x + y;
+def a = fn x => action {
+    y = y * x;
+}
+```
+
+In either case, client code may be the same.  Assume the definitions above were in a service `s1`:
+
+```
+s1.a(s1.f(3))
+```
+
+When the special forms are used, this will execute locally, then will jump to s1 to execute f, then returns to the local scope, then jumps to s1 again to execute a.  When the special forms are not used, all execution except lookups of y, f, and a's value and assignments to y occurs locally.
+
 ### To think about
  * make the program statically type checkable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185  If we do this, though, how do we name an implementation type to update it, and how/when is the update type checked?
  * what happens when we change a service definition in ways that break existing code?  See paper above for this too.
