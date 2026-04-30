@@ -10,13 +10,13 @@ When executing an action or evaluating an expression in the REPL, the client wil
 
 ### Lock Requests
 
-When reading a variable `v` in the transaction, the client `c` executing the transaction sends a `READ_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a read lock on `v`, it will send a `VALUE(tid, v, value)` back to `c`.  Two transactions can acquire read locks on the same variable at the same time.
+When reading a variable `v` in the transaction, the client `c` executing the transaction sends a `READ_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a read lock on `v`, it will send a `VALUE(tid, v, value, { latest_tid })` back to `c`, where `latest_tid` is the latest transaciton to modify `v`.  Two transactions can acquire read locks on the same variable at the same time.
 
-When reading a definition `d`, the protocol starts out the same way.  After receiving `READ_REQUEST`, however, the node `s` identifies all variables and definitions that `d` depends on and requests a read lock on them using the same READ_REQUEST/VALUE protocol.  When all locks have been acquired for source definitions, `s` replies to `c` with a `VALUE` message.
+When reading a definition `d`, the protocol starts out the same way.  After receiving `READ_REQUEST`, however, the node `s` identifies all variables and definitions that `d` depends on and requests a read lock on them using the same READ_REQUEST/VALUE protocol.  When all locks have been acquired for source definitions, `s` replies to `c` with a `VALUE` message. The `VALUE` messages accumulate all the `latest_tid`s into a set.  If one transaction in the set depends on another in the set, the latter is removed for efficiency's sake.  Thus the set of `latest_tid`s is the smallest set of transactions that is sufficient to determine the dependencies of the current transaction.
 
-When writing a variable `v`,  the client `c` executing the transaction sends a `WRITE_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a write lock on `v` and send a `VALUE(tid, v, value)` back to `c` (this allows a write request to also serve as a read).  Only one transaction can acquire a write lock on a given variable at one time.
+When writing a variable `v`,  the client `c` executing the transaction sends a `WRITE_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a write lock on `v` and send a `VALUE(tid, v, value, { latest_tid })` back to `c` (this allows a write request to also serve as a read).  Only one transaction can acquire a write lock on a given variable at one time.
 
-When the transaction is complete, the client sends a `RELEASE(v, tid)` message back to all the nodes from which it acquired a read lock.  It sends a `WRITE(v, tid, value)` message for each variable that it is writing.  When the nodes receive the message, they release the locks that were acquired.
+When the transaction is complete, the client sends a `RELEASE(v, tid)` message back to all the nodes from which it acquired a read lock.  It sends a `WRITE(v, tid, value)` message for each variable that it is writing.  When the nodes receive either message, they release the locks that were acquired.  When a `WRITE` message is received, the variable updates its stored latest modifying transaction.
 
 ### Conflicts and Wait-Die Deadlock Prevention
 
@@ -30,7 +30,9 @@ Transaction ids are implemented as a pair of a (probabilistically) unique node i
 
 The timestamp is based on wall clock time at a granularity of 1 ms or less.  We make sure the last digit is unique to the local machine by incrementing it if necessary.  Eventually, we will ensure that clocks don't get too far off within the distributed virtual machine, as that would cause problems with transaction priority.
 
-Transaction ids have an *age* that is based on timestamp, with the device identifier used as a tiebreaker.
+Transaction ids have an *age* that is based on timestamp, with the device identifier used as a tiebreaker.  Age is used only for wait-die synchronization.
+
+After transactions have completed, a partial *dependency* order is determined.  Transaction B depends on Transaction A iff Transaction B reads or writes a variable that Transaction A wrote.
 
 # Reactive updates
 
@@ -46,11 +48,17 @@ When a definition `d` receives an `UPDATE(x, value)` message, it updates (or ini
 
 **To do: finish me**
 
+Figure out what transactions a given node has to know the orderings for
+
+Updates are delayed until a consistent set of updates has been received.  Define the consistent set, following Historiographer.  Determine what needs to be sent in the messages to make this happen (mainly a set of transactions that an update depends on)  Determine when transactions can safely be forgotten, so that messages don't grow in size without bound.
+
 ## Glitch-free and livelock-free protocol
+
+Come up with a way to prevent livelock, or detect and mitigate it when it does occur.
 
 # Data structures
 
-**To do: include reactive update data structures**
+**To do: include reactive update data structures related to glitch freedom and livelock prevention**
 
 For each variable, we store
 * the current value
@@ -59,6 +67,7 @@ For each variable, we store
   * Write(tid)
   * Read(set of tid)
 * a set `{ (n, d) ... }` of nodes and definitions that depend on this variable
+* the most recent transaction to modify it
 
 For each definition, we store
 * the current value
