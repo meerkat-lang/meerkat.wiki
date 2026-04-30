@@ -10,17 +10,17 @@ When executing an action or evaluating an expression in the REPL, the client wil
 
 ### Lock Requests
 
-When reading a variable `v` in the transaction, the client `c` executing the transaction sends a `READ_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a read lock on `v` and send a `VALUE(tid, v)` back to `c`.  Two transactions can acquire read locks on the same variable at the same time.
+When reading a variable `v` in the transaction, the client `c` executing the transaction sends a `READ_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a read lock on `v`, it will send a `VALUE(tid, v, value)` back to `c`.  Two transactions can acquire read locks on the same variable at the same time.
 
 When reading a definition `d`, the protocol starts out the same way.  After receiving `READ_REQUEST`, however, the node `s` identifies all variables and definitions that `d` depends on and requests a read lock on them using the same READ_REQUEST/VALUE protocol.  When all locks have been acquired for source definitions, `s` replies to `c` with a `VALUE` message.
 
-When writing a variable `v`,  the client `c` executing the transaction sends a `WRITE_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a write lock on `v` and send a `VALUE(tid, v)` back to `c` (this allows a write request to also serve as a read).  Only one transaction can acquire a write lock on a given variable at one time.
+When writing a variable `v`,  the client `c` executing the transaction sends a `WRITE_REQUEST(c, tid, v)` message to the node `s` defining `v`.  If `s` can acquire a write lock on `v` and send a `VALUE(tid, v, value)` back to `c` (this allows a write request to also serve as a read).  Only one transaction can acquire a write lock on a given variable at one time.
 
 When the transaction is complete, the client sends a `RELEASE(v, tid)` message back to all the nodes from which it acquired a read lock.  It sends a `WRITE(v, tid, value)` message for each variable that it is writing.  When the nodes receive the message, they release the locks that were acquired.
 
 ### Conflicts and Wait-Die Deadlock Prevention
 
-When a lock is requested, if there is no conflicting lock, the request succeeds and a `VALUE` message is sent, as detailed above.  If there is a conflict and all of the transaction id(s) holding the lock are younger (greater) than the current transaction id, we wait for the lock, and send a `VALUE` message later, when it is acquired.  If any of the transaction id(s) holding the lock is older (less) than the current transaction id, we abort the current transaction by sending a `REQUEST_ABORT(tid)` message to the client that holds the lock.  When the client receives a `REQUEST_ABORT` message, it sends `ABORT(tid)` messages to all the nodes where it has acquired (or tried to acquire) a lock.  It then re-tries the transaction with the same transaction id, which will eventually succeed as it will eventually be older than the transactions it competes with.
+When a lock is requested, if there is no conflicting lock, the request succeeds and a `VALUE` message is sent, as detailed above.  If there is a conflict and all of the transaction id(s) holding the lock are younger in age than the current transaction id, we wait for the lock, and send a `VALUE` message later, when it is acquired.  If any of the transaction id(s) holding the lock is older in age than the current transaction id, we abort the current transaction by sending a `REQUEST_ABORT(tid)` message to the client that holds the lock.  When the client receives a `REQUEST_ABORT` message, it sends `ABORT(tid)` messages to all the nodes where it has acquired (or tried to acquire) a lock.  It then re-tries the transaction with the same transaction id, which will eventually succeed as it will eventually be older than the transactions it competes with.
 
 When a node receives a `ABORT(tid)` message, it releases all locks associated with transaction `tid`.
 
@@ -30,13 +30,27 @@ Transaction ids are implemented as a pair of a (probabilistically) unique node i
 
 The timestamp is based on wall clock time at a granularity of 1 ms or less.  We make sure the last digit is unique to the local machine by incrementing it if necessary.  Eventually, we will ensure that clocks don't get too far off within the distributed virtual machine, as that would cause problems with transaction priority.
 
-Transaction ids are ordered lexicographically based on timestamp, with the device identifier used as a tiebreaker.
+Transaction ids have an *age* that is based on timestamp, with the device identifier used as a tiebreaker.
 
 # Reactive updates
 
-**To do**
+## Simple protocol (glitches may occur)
+
+When a `def d` is initialized, the owning node `n` will send a `REQUEST_UPDATES(n, d, { v1 v2 ... d1 d2 ... })` message to any node that contains variables `v1 v2 ...` and definitions `d1 d2 ...` that `d` directly depends on.  When those nodes receive the message, they will add `(n, d)` to the set of definitions to update for each of the variables and definitions in `{ v1 v2 ... d1 d2 ... }`.
+
+When a variable or definition `x` is updated to hold a new value, or when a `REQUEST_UPDATES` message is initially received, the owning node `n` will go through all the `(n, d)` pairs in the dependency list and send a message to n: `UPDATE(x, value)`.
+
+When a definition `d` receives an `UPDATE(x, value)` message, it updates (or initializes) its cached value for `x`.  If it has a cached value for all variables and definitions it depends on, it recomputes the value for `d` and sends `UPDATE` messages onward as specified above.
+
+## Glitch-free protocol (may have livelocks)
+
+**To do: finish me**
+
+## Glitch-free and livelock-free protocol
 
 # Data structures
+
+**To do: include reactive update data structures**
 
 For each variable, we store
 * the current value
@@ -44,15 +58,19 @@ For each variable, we store
   * Empty
   * Write(tid)
   * Read(set of tid)
+* a set `{ (n, d) ... }` of nodes and definitions that depend on this variable
 
 For each definition, we store
 * the current value
+* the cached value of all variables and definitions it directly depends on
 * the expression
 * the lock held, either
   * Empty
   * Write(tid)
   * Read(set of tid)
+* the set of variables and definitions that it transitively depends on
 * information about pending recursive lock requests.  This is a map from `tid` (one of the transaction(s) holding a lock on us) to a set of variables and definitions that we need to hear back from.
+* a set `{ (n, d) ... }` of nodes and definitions that depend on this definition
 
 When a client runs a transaction, we store
 * the transaction id
