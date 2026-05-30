@@ -146,6 +146,40 @@ s1.a(s1.f(3))
 
 When the special forms are used, this will execute locally, then will jump to s1 to execute f, then returns to the local scope, then jumps to s1 again to execute a.  When the special forms are not used, all execution except lookups of y, f, and a's value and assignments to y occurs locally.
 
+## Web clients
+
+Web clients will be supported via the following mechanism.  An HTML file is defined that loads a WASM-based browser client and runs it, passing the name of a service class as a parameter.  The browser client connects to the server via libp2p over WebSockets and requests the service class by name.  The server returns the current code for that service class.  The client instantiates the service class and initializes it; it must define a `def html` of type `HTML`.  Whenever the `html` def is updated, the client updates the DOM with the contents of the def.  The following two services illustrate the idea:
+
+```
+// counter.mkt - runs on server
+service counter {
+   pub var count = 0;
+   pub def inc = action { count = count + 1; };
+}
+
+// WebClientDemo.mkt - will run on client
+import counter;
+
+service webClient {
+   pub def html = (<p>The count is {count}.</p>);
+   def count = counter.count;
+}
+```
+
+The new programming language constructs above are:
+ * html constants.  These are triggered by parsing a `(` followed by optional whitespace and then a `<`.  They continue until a matching `)` is found (ignoring open/close parenthesis pairs).
+ * Inline code within an html constant, delimited by matching `{}`
+
+The implementation of the above will require
+ * A wasm client build
+ * An HTML file with embedded (or imported) JavaScript to wrap the wasm client
+ * An HTTP server to serve the HTML, JavaScript, and wasm client (could be off the shelf, e.g. Apache or python's build-in web server)
+ * Extension of the `meerkat` server to listen for WebSocket connections over libp2p, and respond to requests for code
+
+The code can be tested by running `counter` on a meerkat server, spinning up a web browser pointed to the URL that serves the HTML file, and then invoking the `counter.inc` action from the REPL on a meerkat server.  The displayed counter value should update on the web browser each time the action is invoked.
+
+The above example could be extended with a button that is bound to an action which increments the counter; then if we connect via two web browsers, they would see each others' increments.
+
 ### To think about
  * make the program statically type checkable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185  If we do this, though, how do we name an implementation type to update it, and how/when is the update type checked?
  * what happens when we change a service definition in ways that break existing code?  See paper above for this too.
