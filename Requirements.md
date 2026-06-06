@@ -115,9 +115,11 @@ We would like to allow the programmer to control where execution happens.  For s
 
 2. By default, execution continues within the same service.
 
-3. When a variable is read or written, that executes on the service where the variable is defined; then execution proceeds wherever it was running before.
+3. When an action is executed, location of execution moves to the service where that action was defined.  This is good for locality, since actions typically read and write variables from the local service.  In fact, in the current design, actions can _only_ write to local variables, not to remote variables.
 
-4. Programmers can control the location of execution using special forms of def and action.  These forms are declared at the top level of an interface, and include a possibly-empty list of parameters.  This form of def and action can only be used with a call.  When the call is executed, instead of loading the def or action from the source service, execution moves to the location of the def or action and proceeds to execute the special form. When the def or action has been executed fully, execution returns to the caller.
+4. When a variable defined in another service is read, that executes on the service where the variable is defined; then execution proceeds wherever it was running before.
+
+5. Programmers can control the location of execution using special forms of def and action.  These forms are declared at the top level of an interface, and include a possibly-empty list of parameters.  This form of def and action can only be used with a call.  When the call is executed, instead of loading the def or action from the source service, execution moves to the location of the def or action and proceeds to execute the special form. When the def or action has been executed fully, execution returns to the caller.  This can be used to avoid round trips that would exist under the rules above.
 
 In the following, `f` and `a` are examples of the special forms of def and action:
 ```
@@ -144,7 +146,7 @@ In either case, client code may be the same.  Assume the definitions above were 
 s1.a(s1.f(3))
 ```
 
-When the special forms are used, this will execute locally, then will jump to s1 to execute f, then returns to the local scope, then jumps to s1 again to execute a.  When the special forms are not used, all execution except lookups of y, f, and a's value and assignments to y occurs locally.
+When the special forms are used, this will execute locally, then will jump to s1 to execute f, then returns to the local scope, then jumps to s1 again to execute a.  When the special forms are not used, execution starts locally, does lookups of f and a and y, then jumps to s1 to execute a.  So without the special forms, there are 4 round trips, whereas with the special forms there are only two round trips.
 
 ## Web clients
 
