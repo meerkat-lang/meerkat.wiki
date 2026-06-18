@@ -124,3 +124,4 @@ Here we trace execution through the [Meerkat 1.0 example program](https://github
 * Document more rationale
 * What are the details of the distributed protocols?
 * What do the module interfaces look like?
+* What is the model for coordinating with the JavaScript event loop in WASM?  How do we ensure that all needed asynchronous computation has happened before we update the UI?
