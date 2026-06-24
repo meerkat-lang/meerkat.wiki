@@ -1,0 +1,3 @@
+This is a partial list
+* Services that work closely together can be co-located, saving marshalling, network, and checking overhead, while still being just as loosely coupled and nearly as isolated (exception: failures might be correlated as we are within one process/machine) as classic microservices that are isolated via the network.
+* Communication with a trusted service (i.e. within the same VM) can be done without paying for the data validation overhead that would be necessary in a zero trust setting.  This is safe because static type checking and other compatibility checks are done statically rather than at run time.  Of course if communication with an untrusted / external service still requires validation.
