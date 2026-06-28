@@ -16,6 +16,7 @@
    * Joao: when we connect to a machine, we could assert a signature - then we have separate typechecking
  * Need a way to also test code updates that change types
  * consider `open` instead of `update` for updating code inside a service
+ * sequences, range literals, and statement loops (for benchmarking)
 
 # Meerkat 1.0 Example
 
@@ -181,6 +182,25 @@ The implementation of the above will require
 The code can be tested by running `counter` on a meerkat server, spinning up a web browser pointed to the URL that serves the HTML file, and then invoking the `counter.inc` action from the REPL on a meerkat server.  The displayed counter value should update on the web browser each time the action is invoked.
 
 The above example could be extended with a button that is bound to an action which increments the counter; then if we connect via two web browsers, they would see each others' increments.
+
+## Benchmarking support
+
+To run simple benchmarks, Meerkat should support loops.  We plan to eventually support for loops over a sequence, so we'll support lists, list types, list literals, and integer range literals.  The following example shows the usage:
+
+```
+let range : int list = 0..10
+for x in range {
+    do action { svc.add(x); }
+}
+```
+
+Here the range literal `0..10` evaluates to a list of the numbers from 0 to 9, so that the lower bound is inclusive but the upper bound is exclusive.    The arguments of range literals can be any expression.  The `..` operator has a precedence level just under `+`.  A range can be represented as a special range object inside the compiler even after evaluation, but it should be behave identically to a literal list.
+
+The type `int list` denotes a list of integers; other types can be used in place of `int` to create other sorts of lists.
+
+List literals are also supported, so that `0..10` is equivalent to `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]`.
+
+The `for` statement will execute once for each element of the argument list (`range` in the example above) so the example for loop will execute 10 times.  The variable will be bound to one element of the argument list for each iteration, in order.  The for loop will execute in a transaction if it is part of a transactional context, otherwise not.  If the above lines are entered into the REPL, then `svc.add(...)` will be called with the numbers 0 to 9 in sequence, with each call to `add` in its own transaction.
 
 ### To think about
  * make the program statically type checkable based on a locally declared interface, then verify the structure or version of the interface when connecting to the other machine - the machines must use the same version of the interface.  See https://arxiv.org/abs/2002.06185  If we do this, though, how do we name an implementation type to update it, and how/when is the update type checked?
