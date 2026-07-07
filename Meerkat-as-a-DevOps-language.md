@@ -9,9 +9,11 @@
 * Observability
   * Do cool things in the repl and/or build your own monitoring infra (Prometheus/Grafana)
     * Logging
+    * SLA monitoring & recovery when violated
     * Move between nodes in a DVM
   * Applies to security too
 * Infrastructure as Code (Terraform, Ansible)
+* Chaos engineering and failure recovery mechanisms
 * Distributed Virtual Machines (encompassing much of DevSecOps)
   * Monitor and limit resource use - CPU, memory, disk, network
 * Integration testing, staging (e.g. load testing)
