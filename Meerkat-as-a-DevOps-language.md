@@ -9,19 +9,21 @@
 * Observability
   * Do cool things in the repl and/or build your own monitoring infra (Prometheus/Grafana)
     * Logging
+    * Move between nodes in a DVM
   * Applies to security too
 * Infrastructure as Code (Terraform, Ansible)
 * Distributed Virtual Machines (encompassing much of DevSecOps)
   * Monitor and limit resource use - CPU, memory, disk, network
 * Integration testing, staging (e.g. load testing)
   * e.g. should test a code update before deploying it into production
+* Specifications - for assertions, proof, and property-based testing
 * SecureDevOps
   * Automatic patching of third-party components when vulnerabilities are discovered
   * Information flow types to protect security and confidentiality of data
   * Mechanisms to manage denial of service attacks
   * Encryption at rest and in motion
-  * Authentication between DVMs and of clients connecting to a DVM
-  * Authorization policy for foreign DVMs and clients
+  * Authentication between DVMs, of clients connecting to a DVM, and of sysadmins and developers
+  * Authorization policy for foreign DVMs, clients, and DVM sysadmins/developers
   * Enforce communication patterns between services (guards against maliciously updated services)
   * Sanitization / safe integration of data into a template - e.g. as in Wyvern, but info flow helps too
   * Express and enforce policies to limit location of data storage
