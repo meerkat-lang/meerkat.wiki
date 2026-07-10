@@ -3,6 +3,7 @@
 * Explore what benchmarks from DREAM and other sources can be run in the context of Meerkat
 * Understand how the guarantees provided by the Meerkat implementation compare to the various consistency levels provided by DREAM
 * Run the subset of DREAM benchmarks with a similar setup to their paper, and compare to the Java implementation of DREAM
+* Consider implementing the DREAM protocol(s) in Meerkat for a comparison in the same context
 
 # Resources
 
