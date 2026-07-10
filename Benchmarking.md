@@ -1,3 +1,3 @@
 # Resources
 
-* One source of benchmarks: the [DREAM paper](https://dl.acm.org/doi/pdf/10.1145/2611286.2611290) and its [repository](https://github.com/allprojects/dream-java).
+* One source of benchmarks: the [DREAM journal paper](https://re.public.polimi.it/retrieve/e0c31c11-3bae-4599-e053-1705fe0aef77/11311-1059154_Margara.pdf) and its [repository](https://github.com/allprojects/dream-java).  Note that there is an [earlier, shorter DREAM paper](https://dl.acm.org/doi/pdf/10.1145/2611286.2611290) too.
