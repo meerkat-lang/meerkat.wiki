@@ -16,6 +16,7 @@
 * Chaos engineering and failure recovery mechanisms
 * Distributed Virtual Machines (encompassing much of DevSecOps)
   * Monitor and limit resource use - CPU, memory, disk, network
+  * Think about scoping more.  Perhaps each machine should have its own scope?  Then two services with the same name could co-exist on different machines, as long as there weren't two on the same machine (renaming imports could allow them to be used across machines).
 * Integration testing, staging (e.g. load testing)
   * e.g. should test a code update before deploying it into production
 * Specifications - for assertions, proof, and property-based testing
